@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Recommendations - Gemini AI Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+        .product-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        .product-price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .category-badge {
+            font-size: 0.75rem;
+        }
+        .reason-text {
+            font-size: 0.875rem;
+            color: #6c757d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🤖 Gemini AI Shop</a>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-3">AI-Powered Product Recommendations</h1>
+            <p class="lead">Tell us what you're looking for and our AI will recommend the best products for you!</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card mb-5">
+                    <div class="card-body">
+                        <form method="post" action="{% url 'shop:recommend' %}">
+                            {% csrf_token %}
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-8">
+                                    <label for="id_query" class="form-label">What are you looking for?</label>
+                                    <input type="text" name="query" class="form-control form-control-lg" 
+                                           id="id_query" placeholder="e.g., wireless headphones, running shoes..."
+                                           value="{{ query|default:'' }}" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="id_top_n" class="form-label">Results</label>
+                                    <input type="number" name="top_n" class="form-control" 
+                                           id="id_top_n" value="{{ form.top_n.value|default:5 }}" 
+                                           min="1" max="20">
+                                </div>
+                                <div class="col-md-2">
+<button type="submit" class="btn btn-primary btn-lg w-100">
+                                        🚀 Get Recommendations
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if recommendations %}
+        <div class="row">
+            <div class="col-12 mb-4">
+                <h2 class="text-center">Recommended Products for "{{ query }}"</h2>
+                <p class="text-center text-muted">AI-powered recommendations based on your preferences</p>
+            </div>
+        </div>
+        <div class="row">
+            {% for rec in recommendations %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card product-card h-100">
+                    <div class="card-body">
+                        <span class="badge bg-secondary category-badge mb-2">{{ rec.product.category }}</span>
+                        <h5 class="card-title">{{ rec.product.name }}</h5>
+                        <p class="card-text text-muted">{{ rec.product.description|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="product-price">${{ rec.product.price }}</span>
+                        </div>
+                        <hr>
+                        <p class="reason-text mb-0">
+                            <small>💡 {{ rec.reason }}</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% elif query %}
+        <div class="alert alert-info text-center">
+            <h4>No recommendations found</h4>
+            <p>Try a different search term or add more products to the database.</p>
+        </div>
+        {% endif %}
+
+        <div class="row mt-5">
+            <div class="col-12 text-center">
+                <a href="/admin/" class="btn btn-outline-secondary">
+                    🛠 Manage Products (Admin)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">Gemini AI Shop - Powered by Django & Google Gemini</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
